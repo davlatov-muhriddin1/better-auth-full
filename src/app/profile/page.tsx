@@ -1,14 +1,13 @@
 import ReturnButton from "@/components/ReturnButton";
 import SignOutButton from "@/components/SignOutButton";
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 
 export default async function Page() {
   const session = await auth.api.getSession({ headers: await headers() });
 
-  if (!session) {
-    return <p className="text-destructive">Unauthorized</p>;
-  }
+  if (!session) return redirect("/auth/login");
 
   return (
     <div className="px-8 py-16 container mx-auto max-w-7xl space-y-8">

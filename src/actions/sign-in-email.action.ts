@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/lib/auth";
+import { APIError } from "better-auth";
 import { parseSetCookieHeader } from "better-auth/cookies";
 import { cookies, headers } from "next/headers";
 
@@ -42,8 +43,8 @@ export async function signInEmailAction(formData: FormData) {
 
     return { error: null };
   } catch (error) {
-    if (error instanceof Error) {
-      return { error: "Oops! Something went wrong while login" };
+    if (error instanceof APIError) {
+      return { error: error.message };
     }
 
     return { error: "Internal server error" };
