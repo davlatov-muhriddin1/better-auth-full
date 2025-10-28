@@ -3,6 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 
 import { prisma } from "./prisma";
 import { hashPassword, verifyPassowrd } from "./argon2";
+import { nextCookies } from "better-auth/next-js";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
@@ -21,4 +22,6 @@ export const auth = betterAuth({
       generateId: false,
     },
   },
+
+  plugins: [nextCookies()],
 });

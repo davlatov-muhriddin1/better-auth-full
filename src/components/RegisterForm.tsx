@@ -7,6 +7,7 @@ import { Button } from "./ui/button";
 import { toast } from "sonner";
 import { signUp } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
+import { signUpEmailAction } from "@/actions/sign-up-email.action";
 
 export default function RegisterForm() {
   const [isPending, setIsPending] = useState(false);
@@ -15,39 +16,20 @@ export default function RegisterForm() {
   async function handleSubmit(evt: FormEvent<HTMLFormElement>) {
     evt.preventDefault();
 
+    setIsPending(true);
     const formData = new FormData(evt.target as HTMLFormElement);
 
-    const name = String(formData.get("name"));
-    if (!name) return toast.error("Please enter your name");
+    const { error } = await signUpEmailAction(formData);
 
-    const email = String(formData.get("email"));
-    if (!email) return toast.error("Please enter your email");
+    if (error) {
+      toast.error(error);
+      setIsPending(false);
+    } else {
+      toast.success("Registration complete. You're all set.");
+      router.push("/auth/login");
+    }
 
-    const password = String(formData.get("password"));
-    if (!password) return toast.error("Please enter your password");
-
-    await signUp.email(
-      {
-        name,
-        email,
-        password,
-      },
-      {
-        onRequest: () => {
-          setIsPending(true);
-        },
-        onResponse: () => {
-          setIsPending(false);
-        },
-        onError: (ctx) => {
-          toast.error(ctx.error.message);
-        },
-        onSuccess: () => {
-          toast.success("Registration complete. You're all set.");
-          router.push("/profile");
-        },
-      }
-    );
+    setIsPending(false);
   }
 
   return (
