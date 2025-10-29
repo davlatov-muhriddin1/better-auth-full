@@ -26,7 +26,6 @@ export async function signUpEmailAction(formData: FormData) {
   } catch (error) {
     if (error instanceof APIError) {
       const errorCode = error.body ? (error.body.code as ErrorCode) : "UNKNOWN";
-      console.log(error);
 
       switch (errorCode) {
         case "USER_ALREADY_EXISTS":

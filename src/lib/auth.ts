@@ -27,6 +27,21 @@ export const auth = betterAuth({
     },
   },
 
+  // socialProviders ijtimoiy tarmoqlar orqali login qilish uchun ishlatiladi
+  socialProviders: {
+    // Google orqali login qilish
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string, // GOOGLE_CLIENT_ID Google Cloud Console dan olinadi
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string, // GOOGLE_CLIENT_SECRET Google Cloud Console dan olinadi
+    },
+
+    // Github orqali login qilish
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID as string, // GITHUB_CLIENT_ID Github saytidan olinadi
+      clientSecret: process.env.GITHUB_CLIENT_SECRET as string, // GITHUB_CLIENT_SECRET Github saytidan olinadi
+    },
+  },
+
   // === HOOKLAR (RO‘YXATDAN O‘TISH OLDIDAN TEKSHIRUVLAR) ===
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
@@ -96,6 +111,23 @@ export const auth = betterAuth({
   // === SESSION SOZLAMALARI ===
   session: {
     expiresIn: 30 * 24 * 60 * 60, // Session 30 kun davomida amal qiladi
+  },
+
+  // === ACCOUNT SOZLAMALARI ===
+  account: {
+    // bitta foydalanuvchi bir nechta provayder — Google, GitHub, Email orqali login qilganda, ularning barchasi bitta akkauntga biriktiriladimi yoki yo‘qmi degan sozlamalar shu yerda boshqariladi.
+    // Turli autentifikatsiya provayderlarini bitta foydalanuvchi akkauntiga bog‘lash imkonini boshqaradi.
+    accountLinking: {
+      // Bu qiymat false bo‘lsa, foydalanuvchi har bir login provayder uchun alohida akkaunt yaratadi. Ya’ni, masalan:
+      // – Email orqali kirsa → 1-akkaunt
+      // – GitHub orqali kirsa → 2-akkaunt
+      // – Google orqali kirsa → 3-akkaunt.
+      enabled: false,
+
+      // enabled: true (bo‘lsa)
+      // Foydalanuvchi turli provayderlar bilan kirganda, tizim email orqali ularni bitta akkaunt sifatida tanib oladi.
+      // Masalan: Google va GitHub bir xil emailga ega bo‘lsa — ular bitta foydalanuvchiga biriktiriladi.
+    },
   },
 
   // === ILG‘OR SOZLAMALAR ===
