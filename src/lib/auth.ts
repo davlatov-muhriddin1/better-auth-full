@@ -10,6 +10,7 @@ import { hashPassword, verifyPassowrd } from "./argon2"; // parollarni xeshlash 
 import { UserRole } from "@/generated/prisma/enums"; // User’ning role (ADMIN yoki USER) enum tipi
 import { admin } from "better-auth/plugins"; // rollar asosida (USER / ADMIN) kirish huquqlarini boshqaradi
 import { ac, roles } from "@/lib/permission"; // ADMIN yoki USER ning ruxsatlari uchun
+import { sendEmailAction } from "@/actions/send-email.action";
 
 // Asosiy autentifikatsiya konfiguratsiyasi
 export const auth = betterAuth({
@@ -24,6 +25,49 @@ export const auth = betterAuth({
     password: {
       hash: hashPassword, // Parolni xeshlash funksiyasi
       verify: verifyPassowrd, // Parolni tekshirish funksiyasi
+    },
+
+    requireEmailVerification: true, // Ro‘yxatdan o‘tgan foydalanuvchi emailini tasdiqlamasa, tizimga kira olmasligi (email verification majburiy)
+
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmailAction({
+        to: user.email,
+        subject: "Rest Your Password",
+        meta: {
+          description: "Please click the link below to reset password",
+          link: String(url),
+        },
+      });
+    },
+  },
+
+  // === Emailni Tasdiqlash Jarayonini Boshqarish ===
+  emailVerification: {
+    // Foydalanuvchi ro‘yxatdan o‘tganda avtomatik tarzda emailga tasdiqlash xabari yuboriladi
+    sendOnSignUp: true,
+
+    // Tasdiqlash havolasining amal qilish muddati (sekundlarda) — bu holda 1 soat (60 * 60)
+    expiresIn: 60 * 60,
+
+    // Email tasdiqlangandan so‘ng foydalanuvchi avtomatik tarzda tizimga kiritiladi (sign in bo‘ladi)
+    autoSignInAfterVerification: true,
+
+    // Email yuborish jarayonini o‘zingiz belgilaysiz
+    // 'user' — ro‘yxatdan o‘tgan foydalanuvchi ma’lumotlari (email, ism, va h.k.)
+    // 'url' — foydalanuvchi bosishi kerak bo‘lgan email verification havolasi (tasdiqlash linki)
+    sendVerificationEmail: async ({ user, url }) => {
+      const link = new URL(url);
+      link.searchParams.set("callbackURL", "/auth/verify");
+
+      await sendEmailAction({
+        to: user.email, // Kimga yuboriladi — foydalanuvchining email manzili
+        subject: "Verify Your Email Address", // Email sarlavhasi
+        meta: {
+          description:
+            "Please verify your email address to complete registration", // Emaildagi xabar mazmuni
+          link: String(link), // Foydalanuvchi bosadigan verification link
+        },
+      });
     },
   },
 
